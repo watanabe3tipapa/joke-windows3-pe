@@ -1,3 +1,6 @@
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-0.1.0-green.svg)](https://github.com/watanabe3tipapa/joke-windows3-pe)
+
 # JOKE APP "ollama - windows 3.x"
 
 Windows 3.1 風のレトロなUIを持つ Ollama AIアシスタントです。
@@ -38,10 +41,14 @@ Ollama を Windows 3.1 風のレトロなインターフェースで使えるジ
    ```bash
    uv run python api_server.py
    ```
-
+　　（不調時は）
+   ```bash
+   pkill -f api_server.py
+   uv run python api_server.py
+   ```
 5. ブラウザでアクセス:
    ```
-   http://localhost:8000
+   http://localhost:8008
    ```
 
 ## 構成（主なもの）
@@ -62,7 +69,6 @@ joke-windows3-pe/
 | `OLLAMA_MODEL` | 使用するモデル名 | `llama3.1` |
 | `PORT` | サーバーポート | `8000` |
 
-└
 
 ### 接続エラー
 
@@ -71,17 +77,16 @@ Ollama が起動していることを確認:
 ollama list
 ```
 
-### モデルがない
+### モデルがない場合
 
-モデルをDL:
+モデルをダウンロード（例：llama3.1）:
 ```bash
 ollama pull llama3.1
 ```
 
+## 使い方ガイド
 
-
-
-
+[GitHub pages](https://watanabe3tipapa.github.io/joke-windows3-pe/USAGE.html) 
 
 ## ライセンス
 

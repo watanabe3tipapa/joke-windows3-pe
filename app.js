@@ -2,27 +2,27 @@
    Windows 3.1 Simulator - Main App
    ==================================== */
 
-const API = "port/8000".startsWith("__") ? "http://localhost:8000" : "port/8000";
+const OLLAMA_API = "http://localhost:8008";
 
 // ============ BOOT SEQUENCE ============
 (function bootSequence() {
-  const fill = document.querySelector('.boot-bar-fill');
-  const text = document.querySelector('.boot-text');
+  const fill = document.querySelector(".boot-bar-fill");
+  const text = document.querySelector(".boot-text");
   const msgs = [
-    'Loading HIMEM.SYS...',
-    'Loading EMM386.EXE...',
-    'Loading SMARTDRV.EXE...',
-    'Starting Windows 3.1...',
-    'Loading Program Manager...',
-    'Initializing Perplexity AI...',
-    'Ready.'
+    "Loading HIMEM.SYS...",
+    "Loading EMM386.EXE...",
+    "Loading SMARTDRV.EXE...",
+    "Starting Windows 3.1...",
+    "Loading Program Manager...",
+    "Initializing Ollama...",
+    "Ready.",
   ];
   let progress = 0;
   let msgIdx = 0;
   const interval = setInterval(() => {
     progress += Math.random() * 18 + 5;
     if (progress >= 100) progress = 100;
-    fill.style.width = progress + '%';
+    fill.style.width = progress + "%";
     if (msgIdx < msgs.length && progress > (msgIdx + 1) * (100 / msgs.length)) {
       text.textContent = msgs[msgIdx];
       msgIdx++;
@@ -30,8 +30,8 @@ const API = "port/8000".startsWith("__") ? "http://localhost:8000" : "port/8000"
     if (progress >= 100) {
       clearInterval(interval);
       setTimeout(() => {
-        document.getElementById('boot-screen').classList.add('hidden');
-        document.getElementById('desktop').classList.remove('hidden');
+        document.getElementById("boot-screen").classList.add("hidden");
+        document.getElementById("desktop").classList.remove("hidden");
         initDesktop();
       }, 400);
     }
@@ -48,35 +48,38 @@ const openWindows = {};
 // ============ DESKTOP INIT ============
 function initDesktop() {
   // Add attribution footer
-  const footer = document.createElement('div');
-  footer.className = 'win31-footer';
-  footer.innerHTML = '<a href="https://www.perplexity.ai/computer" target="_blank" rel="noopener noreferrer">Created with Perplexity Computer</a>';
-  document.getElementById('desktop').appendChild(footer);
+  const footer = document.createElement("div");
+  footer.className = "win31-footer";
+  footer.innerHTML = "<a href= </a>";
+  document.getElementById("desktop").appendChild(footer);
 
   // Make Program Manager active
-  setActiveWindow('program-manager');
+  setActiveWindow("program-manager");
 
   // Setup drag/resize
-  document.addEventListener('mousedown', onGlobalMouseDown);
-  document.addEventListener('mousemove', onGlobalMouseMove);
-  document.addEventListener('mouseup', onGlobalMouseUp);
+  document.addEventListener("mousedown", onGlobalMouseDown);
+  document.addEventListener("mousemove", onGlobalMouseMove);
+  document.addEventListener("mouseup", onGlobalMouseUp);
 
   // Close dropdowns on click outside
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.menu-item') && !e.target.closest('.dropdown-menu')) {
+  document.addEventListener("click", (e) => {
+    if (
+      !e.target.closest(".menu-item") &&
+      !e.target.closest(".dropdown-menu")
+    ) {
       closeDropdowns();
     }
   });
 
   // Keyboard
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDropdowns();
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeDropdowns();
   });
 
   // Right-click prevention (authentic Win 3.1 = no right click)
-  document.addEventListener('contextmenu', (e) => {
+  document.addEventListener("contextmenu", (e) => {
     // Allow right-click only in minesweeper for flagging
-    if (e.target.closest('.mine-cell')) return;
+    if (e.target.closest(".mine-cell")) return;
     e.preventDefault();
   });
 }
@@ -84,15 +87,15 @@ function initDesktop() {
 // ============ WINDOW MANAGEMENT ============
 function setActiveWindow(id) {
   // Deactivate all
-  document.querySelectorAll('.window').forEach(w => {
-    const tb = w.querySelector('.title-bar');
-    if (tb) tb.classList.add('inactive');
+  document.querySelectorAll(".window").forEach((w) => {
+    const tb = w.querySelector(".title-bar");
+    if (tb) tb.classList.add("inactive");
   });
   // Activate target
   const win = document.getElementById(id);
   if (win) {
-    const tb = win.querySelector('.title-bar');
-    if (tb) tb.classList.remove('inactive');
+    const tb = win.querySelector(".title-bar");
+    if (tb) tb.classList.remove("inactive");
     win.style.zIndex = ++zCounter;
     activeWindow = id;
   }
@@ -105,12 +108,12 @@ function focusWindow(id) {
 function minimizeWindow(id) {
   const win = document.getElementById(id);
   if (!win) return;
-  win.classList.add('hidden');
+  win.classList.add("hidden");
   // Add to minimized tray
-  const tray = document.getElementById('minimized-tray');
-  const title = win.querySelector('.title-bar-text')?.textContent || id;
-  const icon = document.createElement('div');
-  icon.className = 'minimized-icon';
+  const tray = document.getElementById("minimized-tray");
+  const title = win.querySelector(".title-bar-text")?.textContent || id;
+  const icon = document.createElement("div");
+  icon.className = "minimized-icon";
   icon.dataset.windowId = id;
   icon.innerHTML = `<span>${title}</span>`;
   icon.onclick = () => restoreWindow(id);
@@ -120,19 +123,21 @@ function minimizeWindow(id) {
 function restoreWindow(id) {
   const win = document.getElementById(id);
   if (!win) return;
-  win.classList.remove('hidden');
+  win.classList.remove("hidden");
   setActiveWindow(id);
   // Remove from tray
-  const trayIcon = document.querySelector(`.minimized-icon[data-window-id="${id}"]`);
+  const trayIcon = document.querySelector(
+    `.minimized-icon[data-window-id="${id}"]`,
+  );
   if (trayIcon) trayIcon.remove();
 }
 
 function maximizeWindow(id) {
   const win = document.getElementById(id);
   if (!win) return;
-  if (win.classList.contains('maximized')) {
+  if (win.classList.contains("maximized")) {
     // Restore
-    win.classList.remove('maximized');
+    win.classList.remove("maximized");
     if (win._savedPos) {
       win.style.top = win._savedPos.top;
       win.style.left = win._savedPos.left;
@@ -145,9 +150,9 @@ function maximizeWindow(id) {
       top: win.style.top,
       left: win.style.left,
       width: win.style.width,
-      height: win.style.height
+      height: win.style.height,
     };
-    win.classList.add('maximized');
+    win.classList.add("maximized");
   }
   setActiveWindow(id);
 }
@@ -155,10 +160,12 @@ function maximizeWindow(id) {
 function closeWindow(id) {
   const win = document.getElementById(id);
   if (!win) return;
-  win.classList.add('hidden');
+  win.classList.add("hidden");
   delete openWindows[id];
   // Remove from tray
-  const trayIcon = document.querySelector(`.minimized-icon[data-window-id="${id}"]`);
+  const trayIcon = document.querySelector(
+    `.minimized-icon[data-window-id="${id}"]`,
+  );
   if (trayIcon) trayIcon.remove();
 }
 
@@ -166,23 +173,27 @@ function closeWindow(id) {
 function minimizeGroup(id) {
   const group = document.getElementById(id);
   if (!group) return;
-  group.classList.add('minimized-group');
+  group.classList.add("minimized-group");
 }
 
 function restoreGroup(id) {
   const group = document.getElementById(id);
   if (!group) return;
-  group.classList.remove('minimized-group');
+  group.classList.remove("minimized-group");
 }
 
 // ============ DRAG & RESIZE ============
 function onGlobalMouseDown(e) {
   // Check if clicking on a title bar for drag
-  const titleBar = e.target.closest('.title-bar[data-window]');
-  if (titleBar && !e.target.closest('.win-btn') && !e.target.closest('.system-menu-btn')) {
+  const titleBar = e.target.closest(".title-bar[data-window]");
+  if (
+    titleBar &&
+    !e.target.closest(".win-btn") &&
+    !e.target.closest(".system-menu-btn")
+  ) {
     const winId = titleBar.dataset.window;
     const win = document.getElementById(winId);
-    if (!win || win.classList.contains('maximized')) return;
+    if (!win || win.classList.contains("maximized")) return;
     setActiveWindow(winId);
     const rect = win.getBoundingClientRect();
     dragState = {
@@ -190,14 +201,14 @@ function onGlobalMouseDown(e) {
       startX: e.clientX,
       startY: e.clientY,
       origLeft: rect.left,
-      origTop: rect.top
+      origTop: rect.top,
     };
     e.preventDefault();
     return;
   }
 
   // Check if clicking on a window to focus
-  const winEl = e.target.closest('.window[data-id]');
+  const winEl = e.target.closest(".window[data-id]");
   if (winEl) {
     setActiveWindow(winEl.dataset.id);
   }
@@ -207,8 +218,8 @@ function onGlobalMouseMove(e) {
   if (dragState) {
     const dx = e.clientX - dragState.startX;
     const dy = e.clientY - dragState.startY;
-    dragState.win.style.left = (dragState.origLeft + dx) + 'px';
-    dragState.win.style.top = (dragState.origTop + dy) + 'px';
+    dragState.win.style.left = dragState.origLeft + dx + "px";
+    dragState.win.style.top = dragState.origTop + dy + "px";
     e.preventDefault();
   }
 }
@@ -221,111 +232,136 @@ function onGlobalMouseUp() {
 // ============ DROPDOWN MENUS ============
 function showDropdown(e, menuId) {
   closeDropdowns();
-  const menuEl = e.target.closest('.menu-item');
+  const menuEl = e.target.closest(".menu-item");
   const rect = menuEl.getBoundingClientRect();
-  
-  const dd = document.createElement('div');
-  dd.className = 'dropdown-menu';
-  dd.id = 'active-dropdown';
-  
+
+  const dd = document.createElement("div");
+  dd.className = "dropdown-menu";
+  dd.id = "active-dropdown";
+
   const menus = {
-    'pm-file': [
-      { label: 'New...', disabled: true },
-      { label: 'Open', action: () => {} },
+    "pm-file": [
+      { label: "New...", disabled: true },
+      { label: "Open", action: () => {} },
       { sep: true },
-      { label: 'Move...', disabled: true },
-      { label: 'Copy...', disabled: true },
-      { label: 'Delete', disabled: true },
+      { label: "Move...", disabled: true },
+      { label: "Copy...", disabled: true },
+      { label: "Delete", disabled: true },
       { sep: true },
-      { label: 'Properties...', disabled: true },
+      { label: "Properties...", disabled: true },
       { sep: true },
-      { label: 'Run...', disabled: true },
+      { label: "Run...", disabled: true },
       { sep: true },
-      { label: 'Exit Windows', action: () => showExitDialog() }
+      { label: "Exit Windows", action: () => showExitDialog() },
     ],
-    'pm-options': [
-      { label: 'Auto Arrange', disabled: true },
-      { label: 'Minimize on Use', disabled: true },
-      { label: 'Save Settings on Exit', disabled: true }
+    "pm-options": [
+      { label: "Auto Arrange", disabled: true },
+      { label: "Minimize on Use", disabled: true },
+      { label: "Save Settings on Exit", disabled: true },
     ],
-    'pm-window': [
-      { label: 'Cascade', disabled: true },
-      { label: 'Tile', disabled: true },
-      { label: 'Arrange Icons', disabled: true }
+    "pm-window": [
+      { label: "Cascade", disabled: true },
+      { label: "Tile", disabled: true },
+      { label: "Arrange Icons", disabled: true },
     ],
-    'pm-help': [
-      { label: 'Contents', disabled: true },
+    "pm-help": [
+      { label: "Contents", disabled: true },
       { sep: true },
-      { label: 'About Program Manager...', action: () => showAboutDialog() }
+      { label: "About Program Manager...", action: () => showAboutDialog() },
     ],
-    'notepad-file': [
-      { label: 'New', action: () => { document.getElementById('notepad-textarea').value = ''; } },
-      { label: 'Open...', disabled: true },
-      { label: 'Save', disabled: true },
-      { label: 'Save As...', disabled: true },
+    "notepad-file": [
+      {
+        label: "New",
+        action: () => {
+          document.getElementById("notepad-textarea").value = "";
+        },
+      },
+      { label: "Open...", disabled: true },
+      { label: "Save", disabled: true },
+      { label: "Save As...", disabled: true },
       { sep: true },
-      { label: 'Print...', disabled: true },
+      { label: "Print...", disabled: true },
       { sep: true },
-      { label: 'Exit', action: () => closeWindow('notepad-window') }
+      { label: "Exit", action: () => closeWindow("notepad-window") },
     ],
-    'notepad-edit': [
-      { label: 'Undo', disabled: true },
+    "notepad-edit": [
+      { label: "Undo", disabled: true },
       { sep: true },
-      { label: 'Cut', disabled: true },
-      { label: 'Copy', disabled: true },
-      { label: 'Paste', disabled: true },
-      { label: 'Delete', disabled: true },
+      { label: "Cut", disabled: true },
+      { label: "Copy", disabled: true },
+      { label: "Paste", disabled: true },
+      { label: "Delete", disabled: true },
       { sep: true },
-      { label: 'Select All', action: () => { document.getElementById('notepad-textarea')?.select(); } },
-      { label: 'Time/Date', action: () => insertDateTime() }
+      {
+        label: "Select All",
+        action: () => {
+          document.getElementById("notepad-textarea")?.select();
+        },
+      },
+      { label: "Time/Date", action: () => insertDateTime() },
     ],
-    'notepad-search': [
-      { label: 'Find...', disabled: true },
-      { label: 'Find Next', disabled: true }
+    "notepad-search": [
+      { label: "Find...", disabled: true },
+      { label: "Find Next", disabled: true },
     ],
-    'notepad-help': [
-      { label: 'Contents', disabled: true },
+    "notepad-help": [
+      { label: "Contents", disabled: true },
       { sep: true },
-      { label: 'About Notepad...', disabled: true }
+      { label: "About Notepad...", disabled: true },
     ],
-    'mine-game': [
-      { label: 'New', action: () => initMinesweeper() },
+    "mine-game": [
+      { label: "New", action: () => initMinesweeper() },
       { sep: true },
-      { label: 'Beginner', action: () => { mineConfig = {rows:9,cols:9,mines:10}; initMinesweeper(); } },
-      { label: 'Intermediate', action: () => { mineConfig = {rows:16,cols:16,mines:40}; initMinesweeper(); } },
+      {
+        label: "Beginner",
+        action: () => {
+          mineConfig = { rows: 9, cols: 9, mines: 10 };
+          initMinesweeper();
+        },
+      },
+      {
+        label: "Intermediate",
+        action: () => {
+          mineConfig = { rows: 16, cols: 16, mines: 40 };
+          initMinesweeper();
+        },
+      },
       { sep: true },
-      { label: 'Exit', action: () => closeWindow('minesweeper-window') }
+      { label: "Exit", action: () => closeWindow("minesweeper-window") },
     ],
-    'mine-help': [
-      { label: 'Contents', disabled: true },
+    "mine-help": [
+      { label: "Contents", disabled: true },
       { sep: true },
-      { label: 'About Minesweeper...', disabled: true }
-    ]
+      { label: "About Minesweeper...", disabled: true },
+    ],
   };
 
   const items = menus[menuId] || [];
-  items.forEach(item => {
+  items.forEach((item) => {
     if (item.sep) {
       dd.innerHTML += '<div class="dropdown-separator"></div>';
     } else {
-      const cls = item.disabled ? 'dropdown-item disabled' : 'dropdown-item';
-      const el = document.createElement('div');
+      const cls = item.disabled ? "dropdown-item disabled" : "dropdown-item";
+      const el = document.createElement("div");
       el.className = cls;
       el.textContent = item.label;
       if (item.action && !item.disabled) {
-        el.onclick = () => { closeDropdowns(); item.action(); };
+        el.onclick = () => {
+          closeDropdowns();
+          item.action();
+        };
       }
       dd.appendChild(el);
     }
   });
-  
-  dd.style.top = rect.bottom + 'px';
-  dd.style.left = rect.left + 'px';
+
+  dd.style.top = rect.bottom + "px";
+  dd.style.left = rect.left + "px";
   document.body.appendChild(dd);
 }
 
 function closeDropdowns() {
-  document.querySelectorAll('.dropdown-menu').forEach(d => d.remove());
+  document.querySelectorAll(".dropdown-menu").forEach((d) => d.remove());
 }
 
 // ============ SYSTEM MENU ============
@@ -334,65 +370,87 @@ function showSystemMenu(e, winId) {
   closeDropdowns();
   const btn = e.target;
   const rect = btn.getBoundingClientRect();
-  const dd = document.createElement('div');
-  dd.className = 'dropdown-menu';
-  
+  const dd = document.createElement("div");
+  dd.className = "dropdown-menu";
+
   const items = [
-    { label: 'Restore', action: () => restoreWindow(winId) },
-    { label: 'Move', disabled: true },
-    { label: 'Size', disabled: true },
-    { label: 'Minimize', action: () => minimizeWindow(winId) },
-    { label: 'Maximize', action: () => maximizeWindow(winId) },
+    { label: "Restore", action: () => restoreWindow(winId) },
+    { label: "Move", disabled: true },
+    { label: "Size", disabled: true },
+    { label: "Minimize", action: () => minimizeWindow(winId) },
+    { label: "Maximize", action: () => maximizeWindow(winId) },
     { sep: true },
-    { label: 'Close        Alt+F4', action: () => closeWindow(winId) }
+    { label: "Close        Alt+F4", action: () => closeWindow(winId) },
   ];
 
-  items.forEach(item => {
+  items.forEach((item) => {
     if (item.sep) {
       dd.innerHTML += '<div class="dropdown-separator"></div>';
     } else {
-      const cls = item.disabled ? 'dropdown-item disabled' : 'dropdown-item';
-      const el = document.createElement('div');
+      const cls = item.disabled ? "dropdown-item disabled" : "dropdown-item";
+      const el = document.createElement("div");
       el.className = cls;
       el.textContent = item.label;
-      if (item.action) el.onclick = () => { closeDropdowns(); item.action(); };
+      if (item.action)
+        el.onclick = () => {
+          closeDropdowns();
+          item.action();
+        };
       dd.appendChild(el);
     }
   });
 
-  dd.style.top = rect.bottom + 'px';
-  dd.style.left = rect.left + 'px';
+  dd.style.top = rect.bottom + "px";
+  dd.style.left = rect.left + "px";
   document.body.appendChild(dd);
 }
 
 // ============ OPEN APPS ============
 function openApp(app) {
-  switch(app) {
-    case 'perplexity': openPerplexity(); break;
-    case 'notepad': openNotepad(); break;
-    case 'calculator': openCalculator(); break;
-    case 'minesweeper': openMinesweeper(); break;
+  switch (app) {
+    case "ollama":
+      openOllama();
+      break;
+    case "notepad":
+      openNotepad();
+      break;
+    case "calculator":
+      openCalculator();
+      break;
+    case "minesweeper":
+      openMinesweeper();
+      break;
   }
 }
 
-// ============ PERPLEXITY ============
-function openPerplexity() {
-  if (document.getElementById('perplexity-window')) {
-    const w = document.getElementById('perplexity-window');
-    w.classList.remove('hidden');
-    setActiveWindow('perplexity-window');
+// ============ OLLAMA ============
+async function openOllama() {
+  if (document.getElementById("ollama-window")) {
+    const w = document.getElementById("ollama-window");
+    w.classList.remove("hidden");
+    setActiveWindow("ollama-window");
     return;
   }
-  const win = createWindow('perplexity-window', 'Perplexity AI', 600, 480, 80, 40);
+
+  const models = await fetchOllamaModels();
+
+  const win = createWindow(
+    "ollama-window",
+    "Ollama",
+    600,
+    480,
+    80,
+    40,
+  );
   win.innerHTML = `
-    <div class="title-bar" data-window="perplexity-window">
+    <div class="title-bar" data-window="ollama-window">
       <div class="title-bar-left">
-        <button class="system-menu-btn" onclick="showSystemMenu(event, 'perplexity-window')">-</button>
-        <span class="title-bar-text">Perplexity AI</span>
+        <button class="system-menu-btn" onclick="showSystemMenu(event, 'ollama-window')">-</button>
+        <span class="title-bar-text">Ollama</span>
       </div>
       <div class="title-bar-controls">
-        <button class="win-btn minimize-btn" onclick="minimizeWindow('perplexity-window')">▼</button>
-        <button class="win-btn maximize-btn" onclick="maximizeWindow('perplexity-window')">▲</button>
+        <button class="win-btn minimize-btn" onclick="minimizeWindow('ollama-window')">▼</button>
+        <button class="win-btn maximize-btn" onclick="maximizeWindow('ollama-window')">▲</button>
       </div>
     </div>
     <div class="menu-bar">
@@ -400,123 +458,147 @@ function openPerplexity() {
       <span class="menu-item"><u>E</u>dit</span>
       <span class="menu-item"><u>H</u>elp</span>
     </div>
-    <div class="window-body perplexity-app">
-      <div class="perplexity-header">
-        <div class="perplexity-header-title">PERPLEXITY</div>
-        <div class="perplexity-header-subtitle">Ask anything. Knowledge at the speed of thought.</div>
+    <div class="window-body ollama-app">
+      <div class="ollama-header">
+        <div class="ollama-header-title">OLLAMA</div>
+        <div class="ollama-header-subtitle">Local AI at your fingertips.</div>
       </div>
-      <div class="perplexity-toolbar">
-        <div class="perplexity-search-row">
-          <input type="text" class="win-input" id="pplx-input" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter')askPerplexity()">
-          <button class="win-button default" onclick="askPerplexity()">Ask</button>
+      <div class="ollama-toolbar">
+        <div class="ollama-model-select">
+          <label>Model:</label>
+          <select id="ollama-model" class="win-input">
+            ${models.map(m => `<option value="${m.name}">${m.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="ollama-search-row">
+          <input type="text" class="win-input" id="ollama-input" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter')askOllama()">
+          <button class="win-button default" onclick="askOllama()">Ask</button>
         </div>
       </div>
-      <div class="perplexity-results" id="pplx-results">
-        <div class="perplexity-welcome">
-          <div class="perplexity-welcome-logo">
+      <div class="ollama-results" id="ollama-results">
+        <div class="ollama-welcome">
+          <div class="ollama-welcome-logo">
             <svg viewBox="0 0 64 64" width="64" height="64">
               <rect x="2" y="2" width="60" height="60" fill="#000080" stroke="#C0C0C0" stroke-width="2" rx="2"/>
-              <text x="32" y="44" text-anchor="middle" fill="#fff" font-size="36" font-weight="bold" font-family="serif">P</text>
+              <text x="32" y="44" text-anchor="middle" fill="#fff" font-size="28" font-weight="bold" font-family="monospace">O</text>
               <line x1="14" y1="52" x2="50" y2="52" stroke="#00FFFF" stroke-width="3"/>
             </svg>
           </div>
-          <h2>Welcome to Perplexity AI</h2>
-          <p>Type your question in the search box above and click "Ask" to get an answer powered by AI.</p>
-          <p style="margin-top:8px; font-size:10px; color:#808080">Perplexity AI for Windows 3.1<br>Version 1.0</p>
+          <h2>Welcome to Ollama</h2>
+          <p>Type your question in the search box above and click "Ask" to get an answer powered by local AI.</p>
+          <p style="margin-top:8px; font-size:10px; color:#808080">Ollama for Windows 3.1<br>Version 1.0</p>
         </div>
       </div>
-      <div class="perplexity-status">
-        <span id="pplx-status">Ready</span>
-        <span id="pplx-model">AI Powered</span>
+      <div class="ollama-status">
+        <span id="ollama-status">Ready</span>
+        <span id="ollama-model-display">Local Model</span>
       </div>
     </div>
   `;
-  document.getElementById('desktop').appendChild(win);
-  setActiveWindow('perplexity-window');
-  document.getElementById('pplx-input').focus();
+  document.getElementById("desktop").appendChild(win);
+  setActiveWindow("ollama-window");
+  document.getElementById("ollama-input").focus();
 }
 
-async function askPerplexity() {
-  const input = document.getElementById('pplx-input');
-  const results = document.getElementById('pplx-results');
-  const status = document.getElementById('pplx-status');
+async function fetchOllamaModels() {
+  try {
+    const resp = await fetch(`${OLLAMA_API}/api/models`);
+    if (!resp.ok) throw new Error("Failed to fetch models");
+    const data = await resp.json();
+    return (data.models || []).map(m => ({ name: m }));
+  } catch (e) {
+    console.error("Failed to fetch Ollama models:", e);
+    return [{ name: "llama3.1" }];
+  }
+}
+
+async function askOllama() {
+  const input = document.getElementById("ollama-input");
+  const results = document.getElementById("ollama-results");
+  const status = document.getElementById("ollama-status");
+  const modelSelect = document.getElementById("ollama-model");
   const query = input.value.trim();
   if (!query) return;
 
-  results.innerHTML = '';
-  status.textContent = 'Searching...';
-  document.body.classList.add('waiting');
+  results.innerHTML = "";
+  status.textContent = "Generating...";
+  document.body.classList.add("waiting");
 
   try {
-    const resp = await fetch(`${API}/api/ask`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query })
+    const resp = await fetch(`${OLLAMA_API}/api/ask`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: query,
+        model: modelSelect.value
+      }),
     });
 
-    if (!resp.ok) throw new Error('Server error: ' + resp.status);
+    if (!resp.ok) throw new Error("Server error: " + resp.status);
 
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
-    let buffer = '';
-    let fullText = '';
+    let buffer = "";
+    let fullText = "";
 
-    // Add cursor
-    const cursor = document.createElement('span');
-    cursor.className = 'cursor';
+    const cursor = document.createElement("span");
+    cursor.className = "cursor";
     results.appendChild(cursor);
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-      
-      const lines = buffer.split('\n');
-      buffer = lines.pop() || '';
+
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
 
       for (const line of lines) {
-        if (line.startsWith('data: ')) {
+        if (line.startsWith("data: ")) {
           try {
             const data = JSON.parse(line.slice(6));
             if (data.text) {
               fullText += data.text;
-              // Insert text before cursor
-              cursor.insertAdjacentText('beforebegin', data.text);
+              cursor.insertAdjacentText("beforebegin", data.text);
               results.scrollTop = results.scrollHeight;
-              status.textContent = 'Receiving...';
+              status.textContent = "Generating...";
             }
             if (data.done) {
               status.textContent = `Done - ${fullText.length} characters`;
             }
-          } catch(e) {}
+          } catch (e) {}
         }
       }
     }
-    // Remove cursor
     cursor.remove();
     if (!fullText) {
-      results.innerHTML = '<div class="perplexity-error">No response received.</div>';
+      results.innerHTML =
+        '<div class="ollama-error">No response received.</div>';
     }
     status.textContent = `Done - ${fullText.length} chars`;
   } catch (err) {
-    results.innerHTML = `<div class="perplexity-error">Error: ${err.message}<br><br>Redirecting to Perplexity...</div>`;
-    status.textContent = 'Error - Redirecting...';
-    setTimeout(() => {
-      window.open('https://www.perplexity.ai/search?q=' + encodeURIComponent(query), '_blank');
-    }, 1500);
+    results.innerHTML = `<div class="ollama-error">Error: ${err.message}<br><br>Make sure Ollama is running locally on port 11434.</div>`;
+    status.textContent = "Error";
   } finally {
-    document.body.classList.remove('waiting');
+    document.body.classList.remove("waiting");
   }
 }
 
 // ============ NOTEPAD ============
 function openNotepad() {
-  if (document.getElementById('notepad-window')) {
-    document.getElementById('notepad-window').classList.remove('hidden');
-    setActiveWindow('notepad-window');
+  if (document.getElementById("notepad-window")) {
+    document.getElementById("notepad-window").classList.remove("hidden");
+    setActiveWindow("notepad-window");
     return;
   }
-  const win = createWindow('notepad-window', 'Notepad - (Untitled)', 500, 380, 120, 60);
+  const win = createWindow(
+    "notepad-window",
+    "Notepad - (Untitled)",
+    500,
+    380,
+    120,
+    60,
+  );
   win.innerHTML = `
     <div class="title-bar" data-window="notepad-window">
       <div class="title-bar-left">
@@ -538,16 +620,16 @@ function openNotepad() {
       <textarea class="win-textarea" id="notepad-textarea" spellcheck="false"></textarea>
     </div>
   `;
-  document.getElementById('desktop').appendChild(win);
-  setActiveWindow('notepad-window');
-  document.getElementById('notepad-textarea').focus();
+  document.getElementById("desktop").appendChild(win);
+  setActiveWindow("notepad-window");
+  document.getElementById("notepad-textarea").focus();
 }
 
 function insertDateTime() {
-  const ta = document.getElementById('notepad-textarea');
+  const ta = document.getElementById("notepad-textarea");
   if (!ta) return;
   const now = new Date();
-  const str = now.toLocaleTimeString() + ' ' + now.toLocaleDateString();
+  const str = now.toLocaleTimeString() + " " + now.toLocaleDateString();
   const start = ta.selectionStart;
   ta.value = ta.value.slice(0, start) + str + ta.value.slice(ta.selectionEnd);
   ta.selectionStart = ta.selectionEnd = start + str.length;
@@ -555,19 +637,26 @@ function insertDateTime() {
 }
 
 // ============ CALCULATOR ============
-let calcDisplay = '0';
+let calcDisplay = "0";
 let calcPrev = null;
 let calcOp = null;
 let calcReset = false;
 
 function openCalculator() {
-  if (document.getElementById('calculator-window')) {
-    document.getElementById('calculator-window').classList.remove('hidden');
-    setActiveWindow('calculator-window');
+  if (document.getElementById("calculator-window")) {
+    document.getElementById("calculator-window").classList.remove("hidden");
+    setActiveWindow("calculator-window");
     return;
   }
-  const win = createWindow('calculator-window', 'Calculator', 260, 320, 180, 80);
-  win.style.resize = 'none';
+  const win = createWindow(
+    "calculator-window",
+    "Calculator",
+    260,
+    320,
+    180,
+    80,
+  );
+  win.style.resize = "none";
   win.innerHTML = `
     <div class="title-bar" data-window="calculator-window">
       <div class="title-bar-left">
@@ -609,39 +698,48 @@ function openCalculator() {
       </div>
     </div>
   `;
-  document.getElementById('desktop').appendChild(win);
-  setActiveWindow('calculator-window');
+  document.getElementById("desktop").appendChild(win);
+  setActiveWindow("calculator-window");
 }
 
 function updateCalcDisplay() {
-  document.getElementById('calc-display').textContent = calcDisplay;
+  document.getElementById("calc-display").textContent = calcDisplay;
 }
 
 function calcDigit(d) {
-  if (calcReset) { calcDisplay = '0'; calcReset = false; }
-  if (calcDisplay === '0' && d !== '.') calcDisplay = d;
+  if (calcReset) {
+    calcDisplay = "0";
+    calcReset = false;
+  }
+  if (calcDisplay === "0" && d !== ".") calcDisplay = d;
   else calcDisplay += d;
   updateCalcDisplay();
 }
 
 function calcDot() {
-  if (calcReset) { calcDisplay = '0'; calcReset = false; }
-  if (!calcDisplay.includes('.')) calcDisplay += '.';
+  if (calcReset) {
+    calcDisplay = "0";
+    calcReset = false;
+  }
+  if (!calcDisplay.includes(".")) calcDisplay += ".";
   updateCalcDisplay();
 }
 
 function calcClear() {
-  calcDisplay = '0'; calcPrev = null; calcOp = null; calcReset = false;
+  calcDisplay = "0";
+  calcPrev = null;
+  calcOp = null;
+  calcReset = false;
   updateCalcDisplay();
 }
 
 function calcClearEntry() {
-  calcDisplay = '0';
+  calcDisplay = "0";
   updateCalcDisplay();
 }
 
 function calcBackspace() {
-  calcDisplay = calcDisplay.length > 1 ? calcDisplay.slice(0, -1) : '0';
+  calcDisplay = calcDisplay.length > 1 ? calcDisplay.slice(0, -1) : "0";
   updateCalcDisplay();
 }
 
@@ -657,12 +755,23 @@ function calcEquals() {
   const cur = parseFloat(calcDisplay);
   let result;
   switch (calcOp) {
-    case '+': result = calcPrev + cur; break;
-    case '-': result = calcPrev - cur; break;
-    case '*': result = calcPrev * cur; break;
-    case '/': result = cur === 0 ? 'Error' : calcPrev / cur; break;
+    case "+":
+      result = calcPrev + cur;
+      break;
+    case "-":
+      result = calcPrev - cur;
+      break;
+    case "*":
+      result = calcPrev * cur;
+      break;
+    case "/":
+      result = cur === 0 ? "Error" : calcPrev / cur;
+      break;
   }
-  calcDisplay = typeof result === 'number' ? String(parseFloat(result.toFixed(10))) : result;
+  calcDisplay =
+    typeof result === "number"
+      ? String(parseFloat(result.toFixed(10)))
+      : result;
   calcOp = null;
   calcPrev = null;
   calcReset = true;
@@ -681,12 +790,19 @@ let mineTimerInterval = null;
 let mineFlagsCount = 0;
 
 function openMinesweeper() {
-  if (document.getElementById('minesweeper-window')) {
-    document.getElementById('minesweeper-window').classList.remove('hidden');
-    setActiveWindow('minesweeper-window');
+  if (document.getElementById("minesweeper-window")) {
+    document.getElementById("minesweeper-window").classList.remove("hidden");
+    setActiveWindow("minesweeper-window");
     return;
   }
-  const win = createWindow('minesweeper-window', 'Minesweeper', 'auto', 'auto', 200, 30);
+  const win = createWindow(
+    "minesweeper-window",
+    "Minesweeper",
+    "auto",
+    "auto",
+    200,
+    30,
+  );
   win.innerHTML = `
     <div class="title-bar" data-window="minesweeper-window">
       <div class="title-bar-left">
@@ -705,8 +821,8 @@ function openMinesweeper() {
     <div class="window-body mine-body" id="mine-body">
     </div>
   `;
-  document.getElementById('desktop').appendChild(win);
-  setActiveWindow('minesweeper-window');
+  document.getElementById("desktop").appendChild(win);
+  setActiveWindow("minesweeper-window");
   initMinesweeper();
 }
 
@@ -722,11 +838,11 @@ function initMinesweeper() {
   if (mineTimerInterval) clearInterval(mineTimerInterval);
   mineTimerInterval = null;
 
-  const body = document.getElementById('mine-body');
+  const body = document.getElementById("mine-body");
   if (!body) return;
   body.innerHTML = `
     <div class="mine-header">
-      <div class="mine-counter" id="mine-count">${String(mines).padStart(3, '0')}</div>
+      <div class="mine-counter" id="mine-count">${String(mines).padStart(3, "0")}</div>
       <button class="mine-face-btn" id="mine-face" onclick="initMinesweeper()">😊</button>
       <div class="mine-counter" id="mine-timer">000</div>
     </div>
@@ -734,15 +850,18 @@ function initMinesweeper() {
     </div>
   `;
 
-  const grid = document.getElementById('mine-grid');
+  const grid = document.getElementById("mine-grid");
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const cell = document.createElement('div');
-      cell.className = 'mine-cell';
+      const cell = document.createElement("div");
+      cell.className = "mine-cell";
       cell.dataset.row = r;
       cell.dataset.col = c;
-      cell.addEventListener('click', () => mineClick(r, c));
-      cell.addEventListener('contextmenu', (e) => { e.preventDefault(); mineRightClick(r, c); });
+      cell.addEventListener("click", () => mineClick(r, c));
+      cell.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        mineRightClick(r, c);
+      });
       grid.appendChild(cell);
     }
   }
@@ -766,8 +885,16 @@ function placeMines(safeR, safeC) {
       let count = 0;
       for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
-          const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && mineGrid[nr][nc] === -1) count++;
+          const nr = r + dr,
+            nc = c + dc;
+          if (
+            nr >= 0 &&
+            nr < rows &&
+            nc >= 0 &&
+            nc < cols &&
+            mineGrid[nr][nc] === -1
+          )
+            count++;
         }
       }
       mineGrid[r][c] = count;
@@ -782,14 +909,16 @@ function mineClick(r, c) {
     placeMines(r, c);
     mineTimerInterval = setInterval(() => {
       mineTimer++;
-      document.getElementById('mine-timer').textContent = String(Math.min(mineTimer, 999)).padStart(3, '0');
+      document.getElementById("mine-timer").textContent = String(
+        Math.min(mineTimer, 999),
+      ).padStart(3, "0");
     }, 1000);
   }
   if (mineGrid[r][c] === -1) {
     // Game over - boom
     mineGameOver = true;
     clearInterval(mineTimerInterval);
-    document.getElementById('mine-face').textContent = '😵';
+    document.getElementById("mine-face").textContent = "😵";
     revealAllMines(r, c);
     return;
   }
@@ -799,19 +928,23 @@ function mineClick(r, c) {
 
 function mineRightClick(r, c) {
   if (mineGameOver || mineRevealed[r][c]) return;
-  const cell = document.querySelector(`.mine-cell[data-row="${r}"][data-col="${c}"]`);
+  const cell = document.querySelector(
+    `.mine-cell[data-row="${r}"][data-col="${c}"]`,
+  );
   if (mineFlags[r][c]) {
     mineFlags[r][c] = false;
     mineFlagsCount--;
-    cell.textContent = '';
-    cell.classList.remove('flagged');
+    cell.textContent = "";
+    cell.classList.remove("flagged");
   } else {
     mineFlags[r][c] = true;
     mineFlagsCount++;
-    cell.textContent = '🚩';
-    cell.classList.add('flagged');
+    cell.textContent = "🚩";
+    cell.classList.add("flagged");
   }
-  document.getElementById('mine-count').textContent = String(Math.max(0, mineConfig.mines - mineFlagsCount)).padStart(3, '0');
+  document.getElementById("mine-count").textContent = String(
+    Math.max(0, mineConfig.mines - mineFlagsCount),
+  ).padStart(3, "0");
 }
 
 function revealCell(r, c) {
@@ -819,8 +952,10 @@ function revealCell(r, c) {
   if (r < 0 || r >= rows || c < 0 || c >= cols) return;
   if (mineRevealed[r][c] || mineFlags[r][c]) return;
   mineRevealed[r][c] = true;
-  const cell = document.querySelector(`.mine-cell[data-row="${r}"][data-col="${c}"]`);
-  cell.classList.add('revealed');
+  const cell = document.querySelector(
+    `.mine-cell[data-row="${r}"][data-col="${c}"]`,
+  );
+  cell.classList.add("revealed");
   if (mineGrid[r][c] > 0) {
     cell.textContent = mineGrid[r][c];
     cell.dataset.num = mineGrid[r][c];
@@ -839,10 +974,12 @@ function revealAllMines(hitR, hitC) {
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (mineGrid[r][c] === -1) {
-        const cell = document.querySelector(`.mine-cell[data-row="${r}"][data-col="${c}"]`);
-        cell.classList.add('revealed');
-        cell.textContent = '💣';
-        if (r === hitR && c === hitC) cell.classList.add('exploded');
+        const cell = document.querySelector(
+          `.mine-cell[data-row="${r}"][data-col="${c}"]`,
+        );
+        cell.classList.add("revealed");
+        cell.textContent = "💣";
+        if (r === hitR && c === hitC) cell.classList.add("exploded");
       }
     }
   }
@@ -859,32 +996,33 @@ function checkWin() {
   if (revealedCount === rows * cols - mines) {
     mineGameOver = true;
     clearInterval(mineTimerInterval);
-    document.getElementById('mine-face').textContent = '😎';
+    document.getElementById("mine-face").textContent = "😎";
   }
 }
 
 // ============ DIALOGS ============
 function showAboutDialog() {
-  const d = document.getElementById('about-dialog');
-  d.classList.remove('hidden');
-  setActiveWindow('about-dialog');
+  const d = document.getElementById("about-dialog");
+  d.classList.remove("hidden");
+  setActiveWindow("about-dialog");
 }
 
 function closeDialog(id) {
-  document.getElementById(id).classList.add('hidden');
+  document.getElementById(id).classList.add("hidden");
 }
 
 function showExitDialog() {
   // Create a simple "are you sure" dialog
-  if (document.getElementById('exit-dialog')) {
-    document.getElementById('exit-dialog').classList.remove('hidden');
+  if (document.getElementById("exit-dialog")) {
+    document.getElementById("exit-dialog").classList.remove("hidden");
     return;
   }
-  const dlg = document.createElement('div');
-  dlg.className = 'window dialog';
-  dlg.id = 'exit-dialog';
-  dlg.dataset.id = 'exit-dialog';
-  dlg.style.cssText = 'top:50%;left:50%;transform:translate(-50%,-50%);width:300px;z-index:9999';
+  const dlg = document.createElement("div");
+  dlg.className = "window dialog";
+  dlg.id = "exit-dialog";
+  dlg.dataset.id = "exit-dialog";
+  dlg.style.cssText =
+    "top:50%;left:50%;transform:translate(-50%,-50%);width:300px;z-index:9999";
   dlg.innerHTML = `
     <div class="title-bar" data-window="exit-dialog">
       <div class="title-bar-left">
@@ -900,13 +1038,14 @@ function showExitDialog() {
       </div>
     </div>
   `;
-  document.getElementById('desktop').appendChild(dlg);
+  document.getElementById("desktop").appendChild(dlg);
 }
 
 function doExit() {
-  document.getElementById('desktop').classList.add('hidden');
-  const bsod = document.createElement('div');
-  bsod.style.cssText = 'position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:99999;font-family:"Courier New",monospace;color:#C0C0C0;font-size:16px;text-align:center;padding:40px;';
+  document.getElementById("desktop").classList.add("hidden");
+  const bsod = document.createElement("div");
+  bsod.style.cssText =
+    'position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:99999;font-family:"Courier New",monospace;color:#C0C0C0;font-size:16px;text-align:center;padding:40px;';
   bsod.innerHTML = `
     <div>
       <p style="margin-bottom:20px;">It is now safe to turn off your computer.</p>
@@ -919,14 +1058,14 @@ function doExit() {
 
 // ============ WINDOW FACTORY ============
 function createWindow(id, title, width, height, left, top) {
-  const win = document.createElement('div');
-  win.className = 'window';
+  const win = document.createElement("div");
+  win.className = "window";
   win.id = id;
   win.dataset.id = id;
-  if (width !== 'auto') win.style.width = width + 'px';
-  if (height !== 'auto') win.style.height = height + 'px';
-  win.style.left = left + 'px';
-  win.style.top = top + 'px';
+  if (width !== "auto") win.style.width = width + "px";
+  if (height !== "auto") win.style.height = height + "px";
+  win.style.left = left + "px";
+  win.style.top = top + "px";
   win.style.zIndex = ++zCounter;
   openWindows[id] = true;
   return win;

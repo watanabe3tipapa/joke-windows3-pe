@@ -455,7 +455,7 @@ body {
 }
 
 /* ============ PERPLEXITY APP ============ */
-#perplexity-window {
+#ollama-window {
   top: 60px;
   left: 100px;
   width: 600px;
@@ -463,31 +463,48 @@ body {
   z-index: 10;
 }
 
-.perplexity-app {
+.ollama-app {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 
-.perplexity-toolbar {
+.ollama-toolbar {
   background: var(--win-button-face);
   padding: 6px 8px;
   border-bottom: 1px solid var(--win-button-shadow);
   flex-shrink: 0;
 }
 
-.perplexity-search-row {
+.ollama-model-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ollama-model-select label {
+  font-size: 11px;
+}
+
+.ollama-model-select select {
+  flex: 1;
+  height: 22px;
+  font-size: 11px;
+}
+
+.ollama-search-row {
   display: flex;
   gap: 4px;
   align-items: center;
 }
 
-.perplexity-search-row .win-input {
+.ollama-search-row .win-input {
   flex: 1;
   height: 24px;
 }
 
-.perplexity-search-row .win-button {
+.ollama-search-row .win-button {
   min-width: 60px;
   height: 24px;
   padding: 2px 12px;
@@ -496,7 +513,7 @@ body {
   justify-content: center;
 }
 
-.perplexity-header {
+.ollama-header {
   background: var(--win-blue);
   color: var(--win-white);
   padding: 8px 12px;
@@ -504,19 +521,19 @@ body {
   flex-shrink: 0;
 }
 
-.perplexity-header-title {
+.ollama-header-title {
   font-size: 18px;
   font-weight: bold;
   letter-spacing: 2px;
 }
 
-.perplexity-header-subtitle {
+.ollama-header-subtitle {
   font-size: 10px;
   color: var(--win-cyan);
   margin-top: 2px;
 }
 
-.perplexity-results {
+.ollama-results {
   flex: 1;
   overflow-y: auto;
   padding: 8px 12px;
@@ -529,7 +546,7 @@ body {
   word-wrap: break-word;
 }
 
-.perplexity-results .cursor {
+.ollama-results .cursor {
   display: inline-block;
   width: 8px;
   height: 14px;
@@ -542,7 +559,7 @@ body {
   50% { opacity: 0; }
 }
 
-.perplexity-status {
+.ollama-status {
   background: var(--win-button-face);
   border-top: 1px solid var(--win-button-shadow);
   padding: 2px 8px;
@@ -553,7 +570,7 @@ body {
   justify-content: space-between;
 }
 
-.perplexity-welcome {
+.ollama-welcome {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -563,17 +580,17 @@ body {
   padding: 20px;
 }
 
-.perplexity-welcome-logo {
+.ollama-welcome-logo {
   margin-bottom: 16px;
 }
 
-.perplexity-welcome h2 {
+.ollama-welcome h2 {
   font-size: 16px;
   color: var(--win-blue);
   margin-bottom: 8px;
 }
 
-.perplexity-welcome p {
+.ollama-welcome p {
   font-size: 11px;
   text-align: center;
   line-height: 1.5;
@@ -937,18 +954,18 @@ body {
 }
 
 /* ============ SCROLLBAR STYLING ============ */
-.perplexity-results::-webkit-scrollbar,
+.ollama-results::-webkit-scrollbar,
 .win-textarea::-webkit-scrollbar {
   width: 16px;
 }
 
-.perplexity-results::-webkit-scrollbar-track,
+.ollama-results::-webkit-scrollbar-track,
 .win-textarea::-webkit-scrollbar-track {
   background: var(--win-button-face);
   border-left: 1px solid var(--win-button-shadow);
 }
 
-.perplexity-results::-webkit-scrollbar-thumb,
+.ollama-results::-webkit-scrollbar-thumb,
 .win-textarea::-webkit-scrollbar-thumb {
   background: var(--win-button-face);
   border-top: 2px solid var(--win-button-highlight);
@@ -957,7 +974,7 @@ body {
   border-bottom: 2px solid var(--win-button-dark-shadow);
 }
 
-.perplexity-results::-webkit-scrollbar-button,
+.ollama-results::-webkit-scrollbar-button,
 .win-textarea::-webkit-scrollbar-button {
   background: var(--win-button-face);
   border-top: 2px solid var(--win-button-highlight);
@@ -992,7 +1009,7 @@ body {
 }
 
 /* ============ PERPLEXITY ERROR ============ */
-.perplexity-error {
+.ollama-error {
   color: var(--win-red);
   padding: 8px;
   font-size: 12px;

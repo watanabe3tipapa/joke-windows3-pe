@@ -8,70 +8,59 @@
 </head>
 <body>
   <div class="container">
-<h1 id="joke-windows3-pe-使い方ガイド">joke-windows3-pe 使い方ガイド</h1>
-<p>Windows 3.1 風のレトロUIで Ollama を使うジョークアプリです。</p>
-<h2 id="前提">前提</h2>
-<ul>
-<li>Python 3.10+</li>
-<li><a href="https://github.com/astral-sh/uv">uv</a> がインストール済み</li>
-<li><a href="https://ollama.com/">Ollama</a> がインストール・起動済み</li>
-</ul>
-<h2 id="インストールuv-を使用">インストール（uv を使用）</h2>
-<ol>
-<li>uv で仮想環境を作成し、パッケージをインストール:
-<pre><code>uv venv
-uv pip install fastapi uvicorn ollama python-multipart</code></pre></li>
-<li>Ollama が起動していることを確認:
-<pre><code>ollama serve
-ollama list</code></pre></li>
-</ol>
-<h2 id="起動">起動</h2>
-<ol>
-<li>バックエンドを起動:
-<pre><code>uv run python api_server.py</code></pre></li>
-<li>ブラウザでアクセス:
-<pre><code>http://localhost:8000</code></pre></li>
-</ol>
-<h2 id="使い方">使い方</h2>
-<ol>
-<li>ブラウザで開くと、Windows 3.1 の起動画面が表示される</li>
-<li>デスクトップが表示されたら、メッセージを入力</li>
-<li>AI（Ollama）がレトロなUIで回答を返す</li>
-</ol>
-<h2 id="api">API</h2>
-<h3 id="チャット">チャット</h3>
-<pre><code>POST /api/ask
-Content-Type: application/json
-
-{
-  "query": "あなたの質問",
-  "model": "llama3.1"
-}</code></pre>
-<h3 id="モデル一覧">モデル一覧</h3>
-<pre><code>GET /api/models</code></pre>
-<h2 id="カスタマイズ">カスタマイズ</h2>
-<h3 id="モデル変更">モデル変更</h3>
-<p><code>api_server.py</code> の <code>DEFAULT_MODEL</code> を変更:</p>
-<pre><code>DEFAULT_MODEL = "あなたの使いたいモデル"</code></pre>
-<h3 id="ポート変更">ポート変更</h3>
-<p>起動時または環境変数で指定:</p>
-<pre><code>PORT=8080 python api_server.py</code></pre>
-<h2 id="トラブルシュート">トラブルシュート</h2>
-<h3 id="cannot-connect-to-ollama">"Cannot connect to Ollama"</h3>
-<ul>
-<li><code>ollama serve</code> が起動しているか確認</li>
-<li>Ollama のポート確認（デフォルト: 11434）</li>
-</ul>
-<h3 id="回答がない">回答がない</h3>
-<ul>
-<li>モデルがダウンロードされているか確認: <code>ollama list</code></li>
-<li>なければDL: <code>ollama pull llama3.1</code></li>
-</ul>
-<h3 id="画面が動かない">画面が動かない</h3>
-<ul>
-<li>ブラウザの開発者ツールでコンソールエラー確認</li>
-<li>バックエンドが正常に起動しているか確認</li>
-</ul>
+    <h1 id="joke-windows3-pe-使い方ガイド">joke-windows3-pe 使い方ガイド</h1>
+    <p>Windows 3.1 風のレトロUIで Ollama を使うジョークアプリです。</p>
+    <img src="./IMG-OI.jpg" alt="joke-windows3-pe" style="max-width:100%;">
+    <h2 id="前提">前提</h2>
+    <ul>
+      <li>Python 3.10+</li>
+      <li><a href="https://github.com/astral-sh/uv">uv</a> がインストール済み</li>
+      <li><a href="https://ollama.com/">Ollama</a> がインストール・起動済み</li>
+    </ul>
+    <h2 id="インストールuv-を使用">インストール（uv を使用）</h2>
+    <ol>
+      <li>uv で仮想環境を作成し、パッケージをインストール:
+        <pre><code>uv venv
+uv pip install fastapi uvicorn ollama python-multipart</code></pre>
+      </li>
+      <li>Ollama が起動していることを確認:
+        <pre><code>ollama serve
+ollama list</code></pre>
+      </li>
+    </ol>
+    <h2 id="起動">起動</h2>
+    <ol>
+      <li>バックエンドを起動:
+        <pre><code>uv run python api_server.py</code></pre>
+      </li>
+      <li>ブラウザでアクセス:
+        <pre><code>http://localhost:8008</code></pre>
+      </li>
+    </ol>
+    <h2 id="使い方">使い方</h2>
+    <ol>
+      <li>ブラウザで開くと、Windows 3.1 の起動画面が表示される</li>
+      <li>デスクトップが表示されたら、「Ollama」アイコンをダブルクリック</li>
+      <li>使いたいモデルを選択（qwen3:8b, llama3.1:latest, gemma:latest, mistral:latest など）</li>
+      <li>メッセージを入力して「Ask」をクリック</li>
+      <li>AI（Ollama）がレトロなUIで回答を返す</li>
+    </ol>
+    <h2 id="トラブルシュート">トラブルシュート</h2>
+    <h3 id="cannot-connect-to-ollama">"Cannot connect to Ollama"</h3>
+    <ul>
+      <li><code>ollama serve</code> が起動しているか確認</li>
+      <li>Ollama のポート確認（デフォルト: 11434）</li>
+    </ul>
+    <h3 id="回答がない">回答がない</h3>
+    <ul>
+      <li>モデルがダウンロードされているか確認: <code>ollama list</code></li>
+      <li>なければDL: <code>ollama pull llama3.1</code></li>
+    </ul>
+    <h3 id="画面が動かない">画面が動かない</h3>
+    <ul>
+      <li>ブラウザの開発者ツールでコンソールエラー確認</li>
+      <li>バックエンドが正常に起動しているか確認</li>
+    </ul>
   </div>
 </body>
 </html>
